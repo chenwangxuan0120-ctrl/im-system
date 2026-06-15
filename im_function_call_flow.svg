@@ -1,0 +1,275 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1900" viewBox="0 0 1800 1900">
+  <defs>
+    <style>
+      .bg { fill: #f5f7fa; }
+      .panel { fill: #ffffff; stroke: #d6dde7; stroke-width: 2; }
+      .title { font: 700 36px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #132033; }
+      .subtitle { font: 400 17px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #59677a; }
+      .section { font: 700 23px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #23334a; }
+      .node-title { font: 700 18px Consolas, "Microsoft YaHei", sans-serif; fill: #182338; }
+      .node-text { font: 400 14px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #536176; }
+      .small { font: 400 13px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #667387; }
+      .legend { font: 400 15px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #445269; }
+      .server { fill: #edf8f3; stroke: #43a878; stroke-width: 2; }
+      .client { fill: #f3efff; stroke: #8b71ce; stroke-width: 2; }
+      .fn { fill: #edf4ff; stroke: #6f9fdf; stroke-width: 2; }
+      .channel { fill: #fff6e5; stroke: #df9b31; stroke-width: 2; }
+      .state { fill: #edf9fb; stroke: #4a9cac; stroke-width: 2; }
+      .guard { fill: #fff1ef; stroke: #d36a65; stroke-width: 2; }
+      .external { fill: #f5f2fb; stroke: #8b7ba7; stroke-width: 2; }
+      .call { fill: none; stroke: #4f6179; stroke-width: 2.4; marker-end: url(#arrow); }
+      .spawn { fill: none; stroke: #3479b9; stroke-width: 2.5; stroke-dasharray: 9 7; marker-end: url(#arrow-blue); }
+      .message { fill: none; stroke: #138b67; stroke-width: 2.8; marker-end: url(#arrow-green); }
+      .signal { fill: none; stroke: #d58a17; stroke-width: 2.4; stroke-dasharray: 6 5; marker-end: url(#arrow-orange); }
+      .exit { fill: none; stroke: #c34f4f; stroke-width: 2.5; marker-end: url(#arrow-red); }
+      .link { stroke: #cfd7e3; stroke-width: 1.5; stroke-dasharray: 4 5; }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10z" fill="#4f6179"/></marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10z" fill="#3479b9"/></marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10z" fill="#138b67"/></marker>
+    <marker id="arrow-orange" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10z" fill="#d58a17"/></marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10z" fill="#c34f4f"/></marker>
+  </defs>
+
+  <rect class="bg" width="1800" height="1900"/>
+  <text class="title" x="55" y="58">IM-System 完整函数调用与消息流</text>
+  <text class="subtitle" x="55" y="90">当前进度：TCP 服务端、用户生命周期、群聊、who、改名、私聊、空闲超时和独立 Go 客户端。</text>
+
+  <line class="call" x1="1140" y1="47" x2="1200" y2="47"/><text class="legend" x="1212" y="53">函数调用</text>
+  <line class="spawn" x1="1350" y1="47" x2="1410" y2="47"/><text class="legend" x="1422" y="53">启动 goroutine</text>
+  <line class="message" x1="1140" y1="78" x2="1200" y2="78"/><text class="legend" x="1212" y="84">消息流</text>
+  <line class="signal" x1="1350" y1="78" x2="1410" y2="78"/><text class="legend" x="1422" y="84">控制信号</text>
+  <line class="exit" x1="1560" y1="78" x2="1620" y2="78"/><text class="legend" x="1632" y="84">退出清理</text>
+
+  <!-- 1. Startup and TCP connection -->
+  <rect class="panel" x="40" y="120" width="1720" height="300" rx="8"/>
+  <text class="section" x="65" y="158">① 两个独立进程通过 TCP 建立联系</text>
+
+  <text class="node-title" x="85" y="205">客户端进程：go run ./cmd/client</text>
+  <rect class="client" x="75" y="235" width="150" height="75" rx="7"/>
+  <text class="node-title" x="150" y="265" text-anchor="middle">client.main()</text>
+  <text class="node-text" x="150" y="290" text-anchor="middle">参数 + Ctrl+C</text>
+  <rect class="client" x="280" y="235" width="175" height="75" rx="7"/>
+  <text class="node-title" x="367" y="265" text-anchor="middle">runClient()</text>
+  <text class="node-text" x="367" y="290" text-anchor="middle">客户端主控制器</text>
+  <rect class="external" x="510" y="235" width="205" height="75" rx="7"/>
+  <text class="node-title" x="612" y="265" text-anchor="middle">DialContext("tcp")</text>
+  <text class="node-text" x="612" y="290" text-anchor="middle">主动连接 127.0.0.1:8888</text>
+
+  <rect class="channel" x="785" y="220" width="225" height="105" rx="7"/>
+  <text class="node-title" x="897" y="252" text-anchor="middle">TCP 连接</text>
+  <text class="node-text" x="897" y="278" text-anchor="middle">客户端 conn ↔ 服务端 conn</text>
+  <text class="small" x="897" y="303" text-anchor="middle">双方只通过字节流通信</text>
+
+  <text class="node-title" x="1080" y="205">服务端进程：go run .</text>
+  <rect class="server" x="1070" y="235" width="140" height="75" rx="7"/>
+  <text class="node-title" x="1140" y="265" text-anchor="middle">main()</text>
+  <text class="node-text" x="1140" y="290" text-anchor="middle">服务端入口</text>
+  <rect class="server" x="1260" y="235" width="165" height="75" rx="7"/>
+  <text class="node-title" x="1342" y="265" text-anchor="middle">NewServer()</text>
+  <text class="node-text" x="1342" y="290" text-anchor="middle">创建 Server</text>
+  <rect class="server" x="1475" y="210" width="210" height="70" rx="7"/>
+  <text class="node-title" x="1580" y="240" text-anchor="middle">Start() → net.Listen()</text>
+  <text class="node-text" x="1580" y="264" text-anchor="middle">监听 8888</text>
+  <rect class="server" x="1475" y="305" width="210" height="70" rx="7"/>
+  <text class="node-title" x="1580" y="335" text-anchor="middle">listener.Accept()</text>
+  <text class="node-text" x="1580" y="359" text-anchor="middle">阻塞等待客户端</text>
+
+  <path class="call" d="M225 272 H280"/><path class="call" d="M455 272 H510"/>
+  <path class="message" d="M715 272 H785"/>
+  <path class="call" d="M1210 272 H1260"/><path class="call" d="M1425 260 H1475"/>
+  <path class="call" d="M1580 280 V305"/>
+  <path class="message" d="M1475 340 C1270 410 1070 370 1010 292"/>
+  <text class="small" x="1215" y="390" text-anchor="middle">连接成功后 Accept 返回服务端 conn</text>
+
+  <!-- 2. Connection lifecycle -->
+  <rect class="panel" x="40" y="445" width="1720" height="390" rx="8"/>
+  <text class="section" x="65" y="483">② 每个客户端连接的生命周期</text>
+
+  <rect class="server" x="70" y="560" width="205" height="90" rx="7"/>
+  <text class="node-title" x="172" y="593" text-anchor="middle">handleConnection()</text>
+  <text class="node-text" x="172" y="619" text-anchor="middle">一个连接一个 goroutine</text>
+
+  <rect class="fn" x="335" y="525" width="180" height="70" rx="7"/>
+  <text class="node-title" x="425" y="554" text-anchor="middle">NewUser(conn, s)</text>
+  <text class="node-text" x="425" y="578" text-anchor="middle">创建服务端 User</text>
+  <rect class="fn" x="335" y="620" width="180" height="70" rx="7"/>
+  <text class="node-title" x="425" y="649" text-anchor="middle">User.Online()</text>
+  <text class="node-text" x="425" y="673" text-anchor="middle">addUser + 上线广播</text>
+
+  <rect class="server" x="585" y="500" width="180" height="75" rx="7"/>
+  <text class="node-title" x="675" y="530" text-anchor="middle">writeLoop()</text>
+  <text class="node-text" x="675" y="555" text-anchor="middle">等待待发送消息</text>
+  <rect class="server" x="585" y="610" width="180" height="75" rx="7"/>
+  <text class="node-title" x="675" y="640" text-anchor="middle">readLoop()</text>
+  <text class="node-text" x="675" y="665" text-anchor="middle">scanner.Scan() 读消息</text>
+
+  <rect class="channel" x="835" y="500" width="180" height="75" rx="7"/>
+  <text class="node-title" x="925" y="530" text-anchor="middle">User.messageCh</text>
+  <text class="node-text" x="925" y="555" text-anchor="middle">用户待发送队列</text>
+  <rect class="channel" x="835" y="610" width="180" height="75" rx="7"/>
+  <text class="node-title" x="925" y="640" text-anchor="middle">activityCh</text>
+  <text class="node-text" x="925" y="665" text-anchor="middle">用户刚活动</text>
+
+  <rect class="server" x="1085" y="580" width="220" height="90" rx="7"/>
+  <text class="node-title" x="1195" y="613" text-anchor="middle">monitorConnection()</text>
+  <text class="node-text" x="1195" y="639" text-anchor="middle">select 监听三个事件</text>
+
+  <rect class="channel" x="1375" y="500" width="160" height="70" rx="7"/>
+  <text class="node-title" x="1455" y="529" text-anchor="middle">readDone</text>
+  <text class="node-text" x="1455" y="553" text-anchor="middle">readLoop 已结束</text>
+  <rect class="channel" x="1375" y="595" width="160" height="70" rx="7"/>
+  <text class="node-title" x="1455" y="624" text-anchor="middle">timer.C</text>
+  <text class="node-text" x="1455" y="648" text-anchor="middle">空闲 5 分钟</text>
+  <rect class="guard" x="1590" y="595" width="135" height="70" rx="7"/>
+  <text class="node-title" x="1657" y="624" text-anchor="middle">conn.Close()</text>
+  <text class="node-text" x="1657" y="648" text-anchor="middle">解除 Scan 阻塞</text>
+
+  <rect class="guard" x="1085" y="730" width="220" height="70" rx="7"/>
+  <text class="node-title" x="1195" y="759" text-anchor="middle">defer → User.Offline()</text>
+  <text class="node-text" x="1195" y="783" text-anchor="middle">removeUser + stop + 下线广播</text>
+  <rect class="channel" x="1375" y="730" width="160" height="70" rx="7"/>
+  <text class="node-title" x="1455" y="759" text-anchor="middle">close(user.done)</text>
+  <text class="node-text" x="1455" y="783" text-anchor="middle">停止 writeLoop</text>
+
+  <path class="call" d="M275 585 C305 585 305 560 335 560"/>
+  <path class="call" d="M275 625 C305 625 305 655 335 655"/>
+  <path class="spawn" d="M515 545 H585"/><path class="spawn" d="M515 655 H585"/>
+  <path class="message" d="M835 537 H765"/><path class="signal" d="M765 647 H835"/>
+  <path class="signal" d="M1015 647 H1085"/>
+  <path class="signal" d="M675 685 V705 H1455 V570"/>
+  <text class="small" x="875" y="724">readLoop 返回时 defer close(readDone)</text>
+  <path class="signal" d="M1375 535 C1325 535 1325 600 1305 600"/>
+  <path class="signal" d="M1305 635 H1375"/><path class="exit" d="M1535 630 H1590"/>
+  <path class="exit" d="M1657 665 V690 H790 V665 H765"/>
+  <text class="small" x="1110" y="686">关闭 conn，使 scanner.Scan() 不再阻塞</text>
+  <path class="exit" d="M1195 670 V730"/><path class="exit" d="M1305 765 H1375"/>
+  <path class="exit" d="M1455 730 V715 H790 V590 H675 V575"/>
+  <text class="small" x="1040" y="555">activityCh → Reset(timer)；readDone / timer.C → 结束监控</text>
+
+  <!-- 3. Inbound and command routing -->
+  <rect class="panel" x="40" y="860" width="1720" height="455" rx="8"/>
+  <text class="section" x="65" y="898">③ 从键盘输入到服务端业务分流</text>
+
+  <rect class="client" x="70" y="945" width="145" height="70" rx="7"/>
+  <text class="node-title" x="142" y="974" text-anchor="middle">os.Stdin</text>
+  <text class="node-text" x="142" y="998" text-anchor="middle">用户键盘输入</text>
+  <rect class="client" x="265" y="945" width="175" height="70" rx="7"/>
+  <text class="node-title" x="352" y="974" text-anchor="middle">scanLines(input)</text>
+  <text class="node-text" x="352" y="998" text-anchor="middle">按行读取</text>
+  <rect class="channel" x="490" y="945" width="165" height="70" rx="7"/>
+  <text class="node-title" x="572" y="974" text-anchor="middle">inputEvents</text>
+  <text class="node-text" x="572" y="998" text-anchor="middle">键盘事件 channel</text>
+  <rect class="client" x="705" y="945" width="180" height="70" rx="7"/>
+  <text class="node-title" x="795" y="974" text-anchor="middle">runClient select</text>
+  <text class="node-text" x="795" y="998" text-anchor="middle">Fprintln(conn, line)</text>
+  <rect class="server" x="935" y="945" width="175" height="70" rx="7"/>
+  <text class="node-title" x="1022" y="974" text-anchor="middle">readLoop()</text>
+  <text class="node-text" x="1022" y="998" text-anchor="middle">markActive + 读一行</text>
+  <rect class="server" x="1160" y="945" width="180" height="70" rx="7"/>
+  <text class="node-title" x="1250" y="974" text-anchor="middle">User.DoMessage()</text>
+  <text class="node-text" x="1250" y="998" text-anchor="middle">识别消息类型</text>
+
+  <path class="message" d="M215 980 H265"/><path class="message" d="M440 980 H490"/>
+  <path class="message" d="M655 980 H705"/><path class="message" d="M885 980 H935"/>
+  <path class="call" d="M1110 980 H1160"/>
+
+  <rect class="fn" x="100" y="1100" width="315" height="135" rx="7"/>
+  <text class="node-title" x="257" y="1132" text-anchor="middle">普通文本：hello</text>
+  <text class="node-text" x="257" y="1159" text-anchor="middle">broadcast("用户名: hello")</text>
+  <text class="small" x="257" y="1185" text-anchor="middle">进入 Server.messageCh</text>
+  <text class="small" x="257" y="1208" text-anchor="middle">最终发送给全部在线用户</text>
+
+  <rect class="fn" x="455" y="1100" width="315" height="135" rx="7"/>
+  <text class="node-title" x="612" y="1132" text-anchor="middle">who</text>
+  <text class="node-text" x="612" y="1159" text-anchor="middle">sendOnlineUsers()</text>
+  <text class="small" x="612" y="1185" text-anchor="middle">onlineUserNames()：RLock + 排序</text>
+  <text class="small" x="612" y="1208" text-anchor="middle">u.send()：只回复查询者</text>
+
+  <rect class="fn" x="810" y="1100" width="355" height="135" rx="7"/>
+  <text class="node-title" x="987" y="1132" text-anchor="middle">rename|新名字</text>
+  <text class="node-text" x="987" y="1159" text-anchor="middle">rename() → Server.renameUser()</text>
+  <text class="small" x="987" y="1185" text-anchor="middle">onlineMu：重名检查 + Map 键更新</text>
+  <text class="small" x="987" y="1208" text-anchor="middle">nameMu：安全修改 User.name</text>
+
+  <rect class="fn" x="1205" y="1100" width="490" height="135" rx="7"/>
+  <text class="node-title" x="1450" y="1132" text-anchor="middle">to|目标用户名|消息正文</text>
+  <text class="node-text" x="1450" y="1159" text-anchor="middle">privateMessage() → Server.findUser()</text>
+  <text class="small" x="1450" y="1185" text-anchor="middle">target.send()：只进入目标用户队列</text>
+  <text class="small" x="1450" y="1208" text-anchor="middle">u.send()：发送者收到入队确认</text>
+
+  <path class="call" d="M1250 1015 C1150 1065 300 1040 257 1100"/>
+  <path class="call" d="M1250 1015 C1160 1050 680 1050 612 1100"/>
+  <path class="call" d="M1250 1015 C1160 1050 1050 1050 987 1100"/>
+  <path class="call" d="M1250 1015 C1300 1040 1410 1055 1450 1100"/>
+
+  <!-- 4. Outbound delivery -->
+  <rect class="panel" x="40" y="1340" width="1720" height="270" rx="8"/>
+  <text class="section" x="65" y="1378">④ 两种发送路线：广播和定向发送</text>
+
+  <text class="node-title" x="75" y="1430">广播路线（群聊、上线、下线、改名成功）</text>
+  <rect class="channel" x="75" y="1450" width="195" height="75" rx="7"/>
+  <text class="node-title" x="172" y="1480" text-anchor="middle">Server.messageCh</text>
+  <text class="node-text" x="172" y="1505" text-anchor="middle">全局广播队列</text>
+  <rect class="server" x="330" y="1450" width="190" height="75" rx="7"/>
+  <text class="node-title" x="425" y="1480" text-anchor="middle">broadcastLoop()</text>
+  <text class="node-text" x="425" y="1505" text-anchor="middle">快照全部在线用户</text>
+  <rect class="fn" x="580" y="1450" width="160" height="75" rx="7"/>
+  <text class="node-title" x="660" y="1480" text-anchor="middle">每个 user.send()</text>
+  <text class="node-text" x="660" y="1505" text-anchor="middle">逐个入队</text>
+
+  <text class="node-title" x="800" y="1430">定向路线（who、私聊、错误提示）</text>
+  <rect class="fn" x="800" y="1450" width="200" height="75" rx="7"/>
+  <text class="node-title" x="900" y="1480" text-anchor="middle">指定 user.send()</text>
+  <text class="node-text" x="900" y="1505" text-anchor="middle">不经过全局广播</text>
+
+  <rect class="channel" x="1060" y="1450" width="185" height="75" rx="7"/>
+  <text class="node-title" x="1152" y="1480" text-anchor="middle">User.messageCh</text>
+  <text class="node-text" x="1152" y="1505" text-anchor="middle">某个用户专属队列</text>
+  <rect class="server" x="1305" y="1450" width="165" height="75" rx="7"/>
+  <text class="node-title" x="1387" y="1480" text-anchor="middle">writeLoop()</text>
+  <text class="node-text" x="1387" y="1505" text-anchor="middle">取出消息</text>
+  <rect class="external" x="1530" y="1450" width="175" height="75" rx="7"/>
+  <text class="node-title" x="1617" y="1480" text-anchor="middle">conn.Write()</text>
+  <text class="node-text" x="1617" y="1505" text-anchor="middle">写入 TCP</text>
+
+  <path class="message" d="M270 1487 H330"/><path class="message" d="M520 1487 H580"/>
+  <path class="message" d="M740 1487 C790 1487 1010 1487 1060 1487"/>
+  <path class="message" d="M1000 1487 H1060"/><path class="message" d="M1245 1487 H1305"/>
+  <path class="message" d="M1470 1487 H1530"/>
+
+  <!-- 5. Client display and stop -->
+  <rect class="panel" x="40" y="1635" width="1720" height="220" rx="8"/>
+  <text class="section" x="65" y="1673">⑤ 客户端接收显示与退出</text>
+
+  <rect class="external" x="75" y="1730" width="155" height="70" rx="7"/>
+  <text class="node-title" x="152" y="1759" text-anchor="middle">客户端 conn</text>
+  <text class="node-text" x="152" y="1783" text-anchor="middle">收到服务端字节</text>
+  <rect class="client" x="285" y="1730" width="185" height="70" rx="7"/>
+  <text class="node-title" x="377" y="1759" text-anchor="middle">scanLines(conn)</text>
+  <text class="node-text" x="377" y="1783" text-anchor="middle">按行读取服务器消息</text>
+  <rect class="channel" x="525" y="1730" width="175" height="70" rx="7"/>
+  <text class="node-title" x="612" y="1759" text-anchor="middle">serverEvents</text>
+  <text class="node-text" x="612" y="1783" text-anchor="middle">网络事件 channel</text>
+  <rect class="client" x="755" y="1730" width="190" height="70" rx="7"/>
+  <text class="node-title" x="850" y="1759" text-anchor="middle">runClient select</text>
+  <text class="node-text" x="850" y="1783" text-anchor="middle">区分消息 / 断开 / Ctrl+C</text>
+  <rect class="client" x="1000" y="1730" width="175" height="70" rx="7"/>
+  <text class="node-title" x="1087" y="1759" text-anchor="middle">os.Stdout</text>
+  <text class="node-text" x="1087" y="1783" text-anchor="middle">显示给用户</text>
+
+  <rect class="guard" x="1240" y="1705" width="205" height="65" rx="7"/>
+  <text class="node-title" x="1342" y="1732" text-anchor="middle">ctx.Done()</text>
+  <text class="node-text" x="1342" y="1755" text-anchor="middle">用户按 Ctrl+C</text>
+  <rect class="guard" x="1240" y="1790" width="205" height="45" rx="7"/>
+  <text class="node-text" x="1342" y="1818" text-anchor="middle">server event.done：服务器断开</text>
+  <rect class="guard" x="1510" y="1730" width="195" height="70" rx="7"/>
+  <text class="node-title" x="1607" y="1759" text-anchor="middle">runClient return</text>
+  <text class="node-text" x="1607" y="1783" text-anchor="middle">defer conn.Close()</text>
+
+  <path class="message" d="M230 1765 H285"/><path class="message" d="M470 1765 H525"/>
+  <path class="message" d="M700 1765 H755"/><path class="message" d="M945 1765 H1000"/>
+  <path class="exit" d="M1445 1737 H1510"/><path class="exit" d="M1445 1812 C1480 1812 1480 1785 1510 1785"/>
+
+  <text class="subtitle" x="900" y="1882" text-anchor="middle">一句话总览：客户端负责键盘与屏幕，服务端负责业务与用户状态，双方只通过 TCP conn 交换按行消息。</text>
+</svg>
